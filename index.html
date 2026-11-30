@@ -2622,7 +2622,14 @@
         }
         .eco.fuera *, .eco.fuera *::before, .eco.fuera *::after { animation-play-state: paused; }
 
-        /* ── Formación continua · cursos de diciembre 2026 ──
+        .section-title p.cursos-aplazado {
+            display: inline-block; margin-top: 14px;
+            background: var(--rojo-humo); color: var(--rojo-hondo);
+            border-radius: var(--radio); padding: 8px 14px;
+            font-size: 14px; font-weight: 600;
+        }
+        .cursos-aplazado i { margin-right: 6px; }
+        /* ── Formación continua · cursos de enero 2027 ──
            La sección lleva data-cierre: pasado ese día (fin de inscripciones)
            el script del pie la quita junto con su enlace del menú. */
         .cursos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -2988,15 +2995,17 @@
     </section>
 
     <!-- ══════════════════════════════════════════════════════
-         FORMACIÓN CONTINUA · cursos de diciembre 2026
+         FORMACIÓN CONTINUA · cursos de enero 2027
+         (aplazados desde diciembre 2026 por resolución del Directorio)
          Se quita sola después de data-cierre (ver script del pie).
     ══════════════════════════════════════════════════════ -->
-    <section class="section section-blanca" id="cursos" data-cierre="2026-12-02">
+    <section class="section section-blanca" id="cursos" data-cierre="2027-01-06">
         <div class="container">
             <div class="section-title">
                 <span class="eyebrow">Formación continua · Inscripciones abiertas</span>
                 <h2>Dos cursos. Tres sábados.</h2>
-                <p>Diciembre 2026, presencial en la sede del CAE-CH o en línea por Google Meet.</p>
+                <p>Enero 2027, presencial en la sede del CAE-CH o en línea por Google Meet.</p>
+                <p class="cursos-aplazado"><i class="fas fa-calendar-check" aria-hidden="true"></i> Nuevas fechas: por resolución del Directorio, los cursos previstos para diciembre pasan al 9, 16 y 23 de enero de 2027.</p>
             </div>
             <div class="cursos-grid">
                 <article class="curso-tarjeta">
@@ -3027,7 +3036,7 @@
                 </article>
             </div>
             <dl class="cursos-datos">
-                <div><dt>Sábados</dt><dd>5, 12 y 19 dic</dd></div>
+                <div><dt>Sábados</dt><dd>9, 16 y 23 ene<small>2027</small></dd></div>
                 <div><dt>Horario</dt><dd>09:00 – 13:00</dd></div>
                 <div><dt>Certificado</dt><dd>20 horas<small>de aprobación</small></dd></div>
                 <div><dt>Cupos por curso</dt><dd>15 + 20<small>presencial + en línea</small></dd></div>
@@ -3038,7 +3047,7 @@
                 <div class="cursos-precio"><strong>$30</strong><span>profesionales</span></div>
             </div>
             <div class="cursos-inscripcion">
-                <p><strong>Inscripciones hasta el 2 de diciembre</strong>Tarifa estudiantil con carné o correo institucional.</p>
+                <p><strong>Inscripciones hasta el 6 de enero</strong>Tarifa estudiantil con carné o correo institucional.</p>
                 <a href="https://forms.gle/TJbqDSnpdy4SeXQY6" class="btn btn-lg" target="_blank" rel="noopener"><i class="fas fa-pen-to-square"></i> Inscribirme</a>
             </div>
             <p class="cursos-sede"><i class="fas fa-location-dot" aria-hidden="true"></i>Sede: Av. Daniel León Borja, Pasaje Centro de Arte y Cultura, Riobamba · (+593) 967804543 · caechoficial@gmail.com</p>
@@ -4255,7 +4264,7 @@
     })();
     </script>
     <script>
-        // Cursos de diciembre: fuera de la portada pasado el cierre de inscripciones.
+        // Cursos de enero 2027: fuera de la portada pasado el cierre de inscripciones.
         (function () {
             var s = document.getElementById('cursos');
             if (!s) return;
