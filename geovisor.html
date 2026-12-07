@@ -1500,7 +1500,7 @@
                                 <input type="checkbox" class="layer-checkbox" id="layer-6">
                                 <div class="layer-info" data-layer="6">
                                     <div class="layer-name">Catastro GADMR</div>
-                                    <div class="layer-source" id="layer-6-source">GADMR – Catastro Predial · Actualización: noviembre 2026</div>
+                                    <div class="layer-source" id="layer-6-source">GADMR – Catastro Predial · Actualización: diciembre 2026</div>
                                 </div>
                                 <div class="layer-actions">
                                     <button class="layer-action" title="Información">
@@ -8882,7 +8882,7 @@
     ══════════════════════════════════════════════════════════ -->
     <script>
     // ── Fecha de corte del catastro ───────────────────────────────
-    const CATASTRO_FECHA_CORTE = new Date(2026, 10, 1); // 1 noviembre 2026, hora local
+    const CATASTRO_FECHA_CORTE = new Date(2026, 11, 7); // 7 diciembre 2026, hora local
 
     function calcularVigenciaCatastro() {
         const ahora = new Date();
@@ -9202,10 +9202,27 @@
                     <div class="historial-line"></div>
                 </div>
                 <div class="historial-entry-content">
-                    <strong>Actualización Noviembre 2026</strong> — <span style="background:#e8f5e9;color:#2e7d32;padding:2px 7px;border-radius:8px;font-size:11px;font-weight:600">DATOS VIGENTES</span>
+                    <strong>Actualización Diciembre 2026</strong> — <span style="background:#e8f5e9;color:#2e7d32;padding:2px 7px;border-radius:8px;font-size:11px;font-weight:600">DATOS VIGENTES</span>
+                    <div style="margin-top:4px">
+                        Catastro predial del GADMR al corte del <strong>7 de diciembre de 2026</strong> (registros actualizados por el GADMR
+                        hasta el 3 de diciembre). <strong id="hist-total-predios"></strong>
+                        Frente al corte de noviembre entran 452 claves catastrales nuevas y salen 75, y la capa pasa de
+                        79.902 a 80.729 predios. Se mantiene la misma depuración: superficie y perímetro recalculados en UTM 17S
+                        y sin los números de documento pegados al nombre del propietario.
+                    </div>
+                    <div class="historial-entry-date">Diciembre 2026 · Fuente: GADMR · Formato GeoJSON WGS84</div>
+                </div>
+            </div>
+            <div class="historial-entry">
+                <div>
+                    <div class="historial-dot"></div>
+                    <div class="historial-line"></div>
+                </div>
+                <div class="historial-entry-content">
+                    <strong>Actualización Noviembre 2026</strong>
                     <div style="margin-top:4px">
                         Catastro predial del GADMR al corte del <strong>1 de noviembre de 2026</strong> (registros actualizados por el GADMR
-                        hasta el 30 de octubre). <strong id="hist-total-predios"></strong>
+                        hasta el 30 de octubre).
                         Frente al corte de octubre entran 426 claves catastrales nuevas y salen 88, y la capa pasa de
                         77.215 a 79.902 predios. La capa publica solo campos que la vista pública del geoportal municipal
                         también expone, y deja de publicar cualquiera que el GADMR retire.

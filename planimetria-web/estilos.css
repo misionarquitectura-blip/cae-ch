@@ -229,3 +229,14 @@ button.enlace {
     font: inherit; font-size: 11px; color: var(--azul); text-decoration: underline;
     min-height: 0; box-shadow: none; text-transform: none; letter-spacing: 0;
 }
+
+/* Ingreso manual de coordenadas (UTM 17S, 4 decimales) */
+.tabla-manual input { width: 100%; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.tabla-manual .manual-num { text-align: right; min-width: 104px; }
+.tabla-manual .manual-pto { width: 52px; }
+.tabla-manual input.invalido { border-color: var(--rojo-caech); background: #FFF5F5; }
+.tabla-manual td:last-child { width: 22px; text-align: center; }
+.manual-quitar { border: 0; background: none; color: var(--grafito-sua); font-size: 16px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.manual-quitar:hover { color: var(--rojo-caech); }
+.manual-acciones { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.manual-acciones #manual-leer { margin-left: auto; }

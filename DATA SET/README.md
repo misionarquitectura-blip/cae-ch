@@ -21,4 +21,12 @@ DATA SET/
 Cada corte nuevo va a `fuentes/GADMR catastro AAAA-MM-DD/` (solo los GeoJSON:
 los SHP/GPKG de la descarga repiten los mismos datos).
 
+`descarga_sigtierras.js` baja el catastro rural MAG/SIGTIERRAS (junio 2023) de
+Chimborazo desde el Geoportal del Agro a `fuentes/MAG SIGTIERRAS catastro rural
+2023-06/predios_<canton>.geojson` (WGS84). Solo hay datos de Riobamba, Colta,
+Guamote y Chunchi. El servidor no tiene WFS: se pide GetMap en KML por teselas
+de 0,05 grados y se deduplica por clave catastral + geometria (el fid cambia en
+cada consulta). `node "DATA SET/descarga_sigtierras.js" <dir_cache>`; el cache
+permite reanudar.
+
 Despues de regenerar cualquier capa: `npm test`.

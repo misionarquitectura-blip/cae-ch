@@ -245,6 +245,150 @@ $('#leer-texto').addEventListener('click', () => {
     if (t) leerContenido('coordenadas pegadas.csv', t);
 });
 
+// ── 1b · Ingreso manual de coordenadas ───────────────────────────────────────
+// Tabla de vértices en UTM WGS84 17S con 4 decimales (0,1 mm). Se monta desde
+// aquí para que la web y el escritorio la tengan sin tocar sus dos HTML, y
+// termina en el mismo lector que un CSV: PTO;ESTE;NORTE.
+const MANUAL_DECIMALES = 4;
+const MANUAL_RANGO = { este: [700000, 820000], norte: [9720000, 9860000] }; // el de lib/entrada.js
+
+function manualNumero(txt) {
+    let s = String(txt || '').trim().replace(/\s/g, '');
+    if (!s) return null;
+    if (s.includes(',') && !s.includes('.')) s = s.replace(',', '.'); // coma decimal
+    else s = s.replace(/,/g, '');                                     // coma de miles
+    return /^-?[0-9]+(\.[0-9]+)?$/.test(s) ? Number(s) : NaN;
+}
+
+function manualFila(datos = {}) {
+    const tb = $('#manual-filas');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input class="manual-pto" maxlength="12" value="${esc(datos.pto || '')}"></td>
+        <td><input class="manual-num" data-eje="este" inputmode="decimal" value="${esc(datos.este || '')}"></td>
+        <td><input class="manual-num" data-eje="norte" inputmode="decimal" value="${esc(datos.norte || '')}"></td>
+        <td><button type="button" class="manual-quitar" title="Quitar vértice" aria-label="Quitar vértice">×</button></td>`;
+    tb.appendChild(tr);
+    tr.querySelectorAll('.manual-num').forEach(manualFormatear);
+    manualNumerar();
+    return tr;
+}
+
+function manualNumerar() {
+    document.querySelectorAll('#manual-filas tr').forEach((tr, i) => {
+        tr.querySelector('.manual-pto').placeholder = String(i + 1);
+        const [e, n] = tr.querySelectorAll('.manual-num'); // el ejemplo solo en la primera fila
+        e.placeholder = i ? '' : '757442.6339'; n.placeholder = i ? '' : '9817801.1708';
+    });
+}
+
+// Redondea a 4 decimales al salir de la celda y marca lo que no sirve.
+function manualFormatear(inp) {
+    const v = manualNumero(inp.value);
+    inp.classList.remove('invalido'); inp.title = '';
+    if (v === null) return true;
+    const [min, max] = MANUAL_RANGO[inp.dataset.eje];
+    if (!isFinite(v)) { inp.classList.add('invalido'); inp.title = 'No es un número'; return false; }
+    inp.value = v.toFixed(MANUAL_DECIMALES);
+    if (v < min || v > max) {
+        inp.classList.add('invalido');
+        inp.title = `${inp.dataset.eje === 'este' ? 'Este' : 'Norte'} fuera de UTM 17S en Chimborazo (${min} – ${max})`;
+        return false;
+    }
+    return true;
+}
+
+// Pegar varias filas (Excel, CSV, libreta) a partir de la celda donde se pega.
+function manualPegar(e) {
+    const t = (e.clipboardData || window.clipboardData).getData('text');
+    if (!/[\n\t;]/.test(t.trim())) return; // un solo valor: pegado normal
+    e.preventDefault();
+    const filas = t.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+        let c = l.split(/[\t;|]/).map(x => x.trim()).filter(Boolean);
+        if (c.length < 2) c = l.split(/\s+/);
+        if (c.length < 2) c = l.split(',').map(x => x.trim());
+        const nums = c.map(manualNumero);
+        const i = nums.findIndex((n, k) => n !== null && isFinite(n) && n >= MANUAL_RANGO.este[0] && n <= MANUAL_RANGO.este[1] &&
+            isFinite(nums[k + 1]) && nums[k + 1] >= MANUAL_RANGO.norte[0] && nums[k + 1] <= MANUAL_RANGO.norte[1]);
+        return i < 0 ? null : { pto: i > 0 ? c[i - 1] : '', este: c[i], norte: c[i + 1] };
+    }).filter(Boolean); // cabeceras y líneas sin coordenadas se saltan
+    if (!filas.length) { manualAviso('No se reconocieron pares Este/Norte UTM 17S en lo pegado.', 'error'); return; }
+    let tr = e.target.closest('tr');
+    filas.forEach(f => {
+        if (!tr) tr = manualFila();
+        tr.querySelector('.manual-pto').value = f.pto;
+        tr.querySelector('[data-eje=este]').value = f.este;
+        tr.querySelector('[data-eje=norte]').value = f.norte;
+        tr.querySelectorAll('.manual-num').forEach(manualFormatear);
+        tr = tr.nextElementSibling;
+    });
+    manualAviso(`${filas.length} vértice${filas.length === 1 ? '' : 's'} pegado${filas.length === 1 ? '' : 's'}.`, 'ok');
+}
+
+function manualAviso(texto, tipo) {
+    $('#manual-aviso').innerHTML = texto ? `<div class="aviso ${tipo || ''}">${esc(texto)}</div>` : '';
+}
+
+function manualLeer() {
+    const filas = [...document.querySelectorAll('#manual-filas tr')];
+    const puntos = [], errores = [];
+    filas.forEach((tr, i) => {
+        const pto = tr.querySelector('.manual-pto').value.trim() || String(i + 1);
+        const [ie, inn] = tr.querySelectorAll('.manual-num');
+        const okE = manualFormatear(ie), okN = manualFormatear(inn);
+        const e = manualNumero(ie.value), n = manualNumero(inn.value);
+        if (e === null && n === null) return;                    // fila vacía
+        if (e === null || n === null) { errores.push(`Fila ${i + 1}: falta ${e === null ? 'el Este' : 'el Norte'}.`); return; }
+        if (!okE || !okN) { errores.push(`Fila ${i + 1}: ${(!okE ? ie : inn).title}.`); return; }
+        puntos.push([pto.replace(/[;\r\n]/g, ' '), e.toFixed(MANUAL_DECIMALES), n.toFixed(MANUAL_DECIMALES)]);
+    });
+    if (!errores.length && puntos.length < 3) errores.push('Ingrese al menos 3 vértices.');
+    const repetidos = puntos.map(p => p[0]).filter((p, i, a) => a.indexOf(p) !== i);
+    if (repetidos.length) errores.push(`Nombre de punto repetido: ${[...new Set(repetidos)].join(', ')}.`);
+    if (errores.length) { manualAviso(errores.join(' '), 'error'); return; }
+    manualAviso('');
+    leerContenido('coordenadas manuales.csv', 'PTO;ESTE;NORTE\n' + puntos.map(p => p.join(';')).join('\n'));
+}
+
+(function montarIngresoManual() {
+    const pegar = document.querySelector('#paso-1 details.pegar');
+    if (!pegar || $('#manual')) return;
+    const d = document.createElement('details');
+    d.className = 'pegar manual'; d.id = 'manual';
+    d.innerHTML = `<summary>Ingresar coordenadas manualmente</summary>
+        <p class="ayuda">UTM WGS84 zona 17 Sur, en metros con ${MANUAL_DECIMALES} decimales. Un vértice por fila, en orden alrededor del predio (mínimo 3); el cierre no se repite. Puede pegar varias filas copiadas de Excel en cualquier celda.</p>
+        <div class="tabla-scroll"><table class="tabla compacta tabla-manual">
+            <thead><tr><th>Punto</th><th>Este (X) m</th><th>Norte (Y) m</th><th></th></tr></thead>
+            <tbody id="manual-filas"></tbody>
+        </table></div>
+        <div id="manual-aviso"></div>
+        <div class="manual-acciones">
+            <button type="button" class="btn btn-outline btn-sm" id="manual-agregar">+ Vértice</button>
+            <button type="button" class="btn btn-outline btn-sm" id="manual-limpiar">Limpiar</button>
+            <button type="button" class="btn btn-sm" id="manual-leer">Usar estas coordenadas</button>
+        </div>`;
+    pegar.after(d);
+    for (let i = 0; i < 4; i++) manualFila();
+    const tb = $('#manual-filas');
+    tb.addEventListener('focusout', e => { if (e.target.matches('.manual-num')) manualFormatear(e.target); });
+    tb.addEventListener('paste', e => { if (e.target.matches('input')) manualPegar(e); });
+    tb.addEventListener('click', e => {
+        if (!e.target.matches('.manual-quitar')) return;
+        if (tb.rows.length > 1) e.target.closest('tr').remove(); else e.target.closest('tr').querySelectorAll('input').forEach(i => { i.value = ''; });
+        manualNumerar();
+    });
+    // Enter en el Norte de la última fila abre otra; en el resto baja a la siguiente.
+    tb.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' || !e.target.matches('input')) return;
+        e.preventDefault();
+        const tr = e.target.closest('tr'), col = e.target.closest('td').cellIndex;
+        const sig = tr.nextElementSibling || (e.target.dataset.eje === 'norte' ? manualFila() : null);
+        if (sig) sig.cells[e.target.dataset.eje === 'norte' ? 0 : col].querySelector('input').focus();
+    });
+    $('#manual-agregar').addEventListener('click', () => manualFila().querySelector('.manual-pto').focus());
+    $('#manual-limpiar').addEventListener('click', () => { tb.innerHTML = ''; for (let i = 0; i < 4; i++) manualFila(); manualAviso(''); });
+    $('#manual-leer').addEventListener('click', manualLeer);
+})();
+
 // ── 2 · Márgenes y análisis ──────────────────────────────────────────────────
 function pintarMargenes() {
     const cont = $('#lista-margenes');
